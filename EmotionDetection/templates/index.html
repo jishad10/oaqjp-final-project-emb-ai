@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Emotion Detector</title>
+</head>
+<body>
+    <h1>Emotion Detector</h1>
+    <input type="text" id="textToAnalyze" placeholder="Enter text">
+    <button onclick="analyze()">Analyze</button>
+    <div id="result"></div>
+    <script>
+        function analyze() {
+            const text = document.getElementById('textToAnalyze').value;
+            fetch(`/emotionDetector?textToAnalyze=${encodeURIComponent(text)}`)
+                .then(res => res.text())
+                .then(data => document.getElementById('result').innerText = data);
+        }
+    </script>
+</body>
+</html>

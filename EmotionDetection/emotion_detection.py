@@ -1,7 +1,6 @@
 import re
 from collections import Counter
 
-# Simple keyword lexicon for each emotion
 EMOTION_KEYWORDS = {
     'anger': ['angry', 'mad', 'furious', 'rage', 'annoyed', 'irritated', 'hate'],
     'disgust': ['disgust', 'gross', 'revolting', 'nasty', 'sick', 'yuck'],
@@ -11,23 +10,28 @@ EMOTION_KEYWORDS = {
 }
 
 def emotion_detector(text_to_analyze):
-    """
-    Local stand-in for the Watson NLP Emotion Predict API.
-    Returns the same dict shape: anger, disgust, fear, joy, sadness (+ dominant_emotion).
-    """
+    # Handle blank input - simulate a 400 status code response
+    if not text_to_analyze or not text_to_analyze.strip():
+        return {
+            'anger': None,
+            'disgust': None,
+            'fear': None,
+            'joy': None,
+            'sadness': None,
+            'dominant_emotion': None
+        }
+
     text = text_to_analyze.lower()
     words = re.findall(r"[a-z']+", text)
-    word_count = Counter(words)
 
     scores = {}
     for emotion, keywords in EMOTION_KEYWORDS.items():
-        hits = sum(word_count[kw] for kw in keywords)
+        hits = sum(1 for word in words for kw in keywords if kw in word)
         scores[emotion] = hits
 
     total = sum(scores.values())
     if total == 0:
-        # neutral fallback so joy/fear/etc aren't all zero-division
-        normalized = {k: 0.01 for k in scores}
+        normalized = {k: 0.0 for k in scores}
     else:
         normalized = {k: round(v / total, 3) for k, v in scores.items()}
 
